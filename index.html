@@ -1,0 +1,23 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover"><title>Ursacor</title>
+<meta name="description" content="Diederik zijn speeltuin voor projectjes en testjes">
+<meta name="theme-color" content="#125240"><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{overflow:hidden}html,body{height:100%;margin:0}body{overflow:hidden;position:fixed;inset:0;background:#07281f;color:#2b1410;font:500 16px/1.35 "Familjen Grotesk",sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%}#brei{touch-action:none;cursor:grab;outline-offset:-4px}#brei.sleept{cursor:grabbing}#brei.breit{cursor:crosshair}
+.label{position:absolute;right:clamp(14px,3.4vw,52px);bottom:clamp(24px,5vh,48px);width:244px;padding:26px 20px 12px;transform:rotate(-2deg);background:repeating-linear-gradient(0deg,#0000 0 2px,#a88f6414 2px 3px),repeating-linear-gradient(90deg,#fffaf0 0 3px,#f8efdf 3px 4px);border-left:5px solid #d12a35;border-right:5px solid #d12a35;box-shadow:0 -1px 0 #d9c9ab inset,4px 6px 0 #06271e99}
+.label:before{content:"";position:absolute;left:4px;right:4px;top:9px;height:5px;background:repeating-linear-gradient(90deg,#1c6349 0 11px,#0000 11px 17px);border-radius:3px}
+h1{font-size:27px;line-height:1.05;margin:0 0 8px}.label p{margin:0 0 8px}
+.was{display:flex;gap:10px;align-items:center;border-top:1.5px solid #2b1410;margin-top:10px;padding-top:4px}.was svg{width:26px;height:26px;fill:none;stroke:#2b1410;stroke-width:2;stroke-linejoin:round}
+button{font:700 16px "Familjen Grotesk",sans-serif;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 2px #2b1410}
+#taal{margin-left:auto;min-height:44px;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.wol{position:absolute;left:clamp(10px,3.4vw,52px);bottom:clamp(12px,3vh,28px);display:flex;gap:4px;align-items:center}
+.wol button{width:54px;height:54px;transition:transform .15s}.wol button[aria-pressed=true]{transform:translateY(-11px) rotate(-10deg)}.wol svg{display:block;width:100%;height:100%}
+@media(max-width:900px) and (min-height:501px){.label{right:auto;left:12px;bottom:calc(80px + env(safe-area-inset-bottom));width:min(300px,calc(100% - 24px));padding:21px 14px 2px;font-size:15px;line-height:1.28}.label h1{font-size:22px;margin-bottom:4px}.label p{margin-bottom:5px}.was{margin-top:6px;padding-top:0}.wol{left:8px;right:8px;max-width:400px;gap:0;justify-content:space-between;bottom:calc(12px + env(safe-area-inset-bottom))}.wol button{width:min(48px,14%);height:48px}}
+@media(max-height:500px){.label{width:216px;font-size:13px;padding:20px 12px 0;bottom:12px}.label h1{font-size:19px;margin-bottom:3px}.label p{margin-bottom:3px}.was{margin-top:3px;padding-top:0}.wol{flex-wrap:wrap;width:150px}.wol button{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="brei" tabindex="0" aria-label="Gebreide kersttrui met een zittende gele beer. Beweeg met de pijltjestoetsen."></canvas>
+<section class="label"><h1 data-t="titel"></h1><p data-t="intro"></p><p data-t="uitleg"></p><div class="was"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8l3 15h18l3-15M2 9q4 4 8 0t8 0 8 0"/></svg><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 4h20v20H4zM4 4l20 20M24 4L4 24"/></svg><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24C3 16 3 6 9 6c3 0 5 3 5 4 0-1 2-4 5-4 6 0 6 10-5 18z"/></svg><button id="taal" data-t="taalknop"></button></div></section>
+<div class="wol" role="group" aria-label="Gereedschap"></div>
+<script src="teksten.js"></script><script src="lappen.js"></script><script src="brei.js"></script><script src="trui.js"></script></body></html>

@@ -16,3 +16,5 @@ Diederik zijn speeltuin voor projectjes en testjes. Een gebreide lappendeken met
 Lokaal bekijken: `python3 -m http.server` en open http://localhost:8000
 
 De editor lokaal testen zonder de echte database: zet in de browserconsole `localStorage['ursacor-modus']='lokaal'`.
+
+Voor het publiceren: draai `./versie.sh`, zodat bezoekers meteen de nieuwe bestanden krijgen.

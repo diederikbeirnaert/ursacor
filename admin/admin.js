@@ -1,4 +1,4 @@
-import {start,login,logout,lees,schrijf,wis,lijst,lokaal} from './opslag.js';
+import {start,login,logout,lees,schrijf,wis,lijst,lokaal} from './opslag.js?v=202612241650';
 const app=document.querySelector('#app');
 // kleine hulp om elementen te maken; tekst gaat nooit als html de pagina in
 function h(tag,eig,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(eig||{})){if(v===undefined||v===null||v===false)continue;if(k.startsWith('on'))e[k]=v;else if(k==='value'||k==='checked'||k==='disabled')e[k]=v;else e.setAttribute(k,v===true?'':v)}for(const k of kids.flat())if(k!==null&&k!==undefined&&k!==false)e.append(k);return e}

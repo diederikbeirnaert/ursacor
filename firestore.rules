@@ -17,6 +17,16 @@ service cloud.firestore {
       allow get: if true;
       allow list, write: if beheer();
     }
+    // Scorelijst van Snake: iedereen mag er een toevoegen, niemand mag er een veranderen. 95 is een vol veld.
+    match /scores/{id} {
+      allow get: if true;
+      allow list: if beheer() || request.query.limit <= 50;
+      allow create: if request.resource.data.keys().hasOnly(['naam', 'punten', 'tijd'])
+        && request.resource.data.naam is string && request.resource.data.naam.size() >= 1 && request.resource.data.naam.size() <= 16
+        && request.resource.data.punten is int && request.resource.data.punten >= 1 && request.resource.data.punten <= 95
+        && request.resource.data.tijd == request.time;
+      allow delete: if beheer();
+    }
     match /beheerders/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow list, write: if false;

@@ -57,7 +57,7 @@ if(n==='eikel'){e(0,3.4,6.2,7,A(6));e(0,9.6,1.4,2.2,A(6));e(-2.6,3,1.1,3.6,q(9))
 if(n==='sneeuwman'){const w=q(1);e(0,6.4,7.8,6.6,w);e(0,-3.8,5.4,5,w);v(a-6,b-11,13,1,q(4));v(a-4,b-15,9,4,q(4));v(a-4,b-12,9,1,A(2));v(a-4,b,9,2,A(2));v(a+3,b+2,2,4,A(2));z(s=>v(a+s*2-(s<0?0:0),b-7,1,2,q(4)));v(a,b-5,4,1,q(6));for(const t of[5,8,11])this.zet(a,b+t,q(4))}
 if(n==='want'){const k=A(2),m=B(1);e(6.6,2.2,2.6,4.6,k,.6);e(-1,-5.4,5.6,5.4,k);v(a-6,b-6,11,14,k);v(a-7,b+8,13,5,m);for(let p=-6;p<6;p+=3)v(a+p,b+9,1,3,k);this.plak(['.x.x.','xxxxx','.xxx.','..x..'],a-3,b-4,m)}}
 // lap van 28 bij 34 steken: een kant-en-klaar patroon of een eigen tekening
-lapje(i,j,l){const a=i*28,b=j*34,gr=NAAM[l.grond]??0;this.vul(a,b,28,34,gr);if(l.tekening){const t=l.tekening,x=a+14-(t[0].length>>1),y=b+17-(t.length>>1);t.forEach((r,q)=>[...r].forEach((v,p)=>{if(v>='0'&&v<='9')this.zet(x+p,y+q,+v)}))}else this.motief(l.patroon,a+14,b+17,gr,NAAM[l.kleur],NAAM[l.kleur2])}
+lapje(i,j,l){const a=i*28,b=j*34,gr=NAAM[l.grond]??0;this.vul(a,b,28,34,gr);if(window.SPELLEN?.[l.spel])SPELLEN[l.spel].maak().teken(this,a,b,l);else if(l.tekening){const t=l.tekening,x=a+14-(t[0].length>>1),y=b+17-(t.length>>1);t.forEach((r,q)=>[...r].forEach((v,p)=>{if(v>='0'&&v<='9')this.zet(x+p,y+q,+v)}))}else this.motief(l.patroon,a+14,b+17,gr,NAAM[l.kleur],NAAM[l.kleur2])}
 }
 const MOTIEVEN=['hart','vlok','boom','pak','poten','bal','zigzag','honing','sok','huis','beer','ster','vraag','sneeuwman','want','tulp','vlinder','bij','ei','zon','ijsje','meloen','parasol','blad','paddenstoel','pompoen','eikel'];
 const NAAM={groen:0,ecru:1,rood:2,roze:3,donker:4,geel:5,oker:6,lichtgroen:7,nachtgroen:8,lichtgeel:9};

@@ -1,0 +1,7 @@
+/* formulier als je af bent, op de trui en op /snake */
+.af{background:#fffaf0;color:#2b1410;border:solid #d12a35;border-width:0 5px;box-shadow:4px 6px 0 #06271e99;padding:14px 16px;width:min(270px,calc(100vw - 24px));font:500 16px/1.3 "Familjen Grotesk",sans-serif;user-select:text;-webkit-user-select:text}
+.af[hidden]{display:none}.af b{display:block;font-size:22px;line-height:1.15}.af form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}.af label{flex:1 1 130px;font-weight:700}
+.af input{display:block;width:100%;height:46px;margin-top:3px;padding:0 10px;border:2px solid #2b1410;border-radius:0;background:#fff;color:inherit;font:500 17px "Familjen Grotesk",sans-serif}
+.af button{min-height:46px;padding:0 15px;border:0;background:#d12a35;color:#fff;font:700 16px "Familjen Grotesk",sans-serif;cursor:pointer}.af button:hover{background:#2b1410}.af button:disabled{opacity:.6}.af .weer{background:#125240}
+.af input:focus-visible,.af button:focus-visible,.af a:focus-visible{outline:3px solid #ffc93c;outline-offset:2px;box-shadow:0 0 0 2px #2b1410}
+.af .meld{margin:8px 0 0;font-weight:700}.af .meld:empty{margin:0}.af .onder{display:flex;gap:16px;align-items:center;margin-top:12px}.af .onder a{display:flex;align-items:center;min-height:44px;color:inherit;font-weight:700;text-underline-offset:3px}

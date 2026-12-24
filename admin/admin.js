@@ -11,7 +11,7 @@ const KNAAM={groen:'Dennengroen',ecru:'Ecru',rood:'Kerstrood',roze:'Blosroze',do
 const GROND=['groen','rood','ecru','geel','roze','lichtgroen','nachtgroen'];
 const PNAAM={hart:'Hart',vlok:'Vlok',boom:'Den',pak:'Cadeau',poten:'Poten',bal:'Kerstbal',zigzag:'Zigzag',honing:'Honing',sok:'Kous',huis:'Huis',beer:'Beer',ster:'Ster',vraag:'Komt nog',sneeuwman:'Sneeuwman',want:'Want',tulp:'Tulp',vlinder:'Vlinder',bij:'Bij',ei:'Paasei',zon:'Zon',ijsje:'IJsje',meloen:'Meloen',parasol:'Parasol',blad:'Blad',paddenstoel:'Paddenstoel',pompoen:'Pompoen',eikel:'Eikel'};
 const BEREN={muts:'Kerstmuts',sjaal:'Sjaal',bloem:'Bloemen',bril:'Zonnebril',bladeren:'Bladerkrans',niets:'Niets'};
-const TNAAM={gebreid:['Gebreid woord','Hoogstens 7 letters of cijfers, dat past op een gsm.'],titel:['Titel op het label'],intro:['Tekst onder de titel'],uitleg:['Uitleg over slepen en breien'],slepen:['Naam van de sleepknop','Verschijnt als je de knop aanwijst.'],opnieuw:['Naam van de knop om opnieuw te breien','Verschijnt als je de knop aanwijst.'],terug:['Link terug, op projectpagina’s'],nietklaar:['Melding als een project nog niet bestaat'],taalknop:['Taalknop','Hier staat de naam van de andere taal.']};
+const TNAAM={gebreid:['Gebreid woord','Hoogstens 7 letters of cijfers, dat past op een gsm.'],titel:['Titel op het label'],intro:['Tekst onder de titel'],uitleg:['Uitleg over slepen en breien'],slepen:['Naam van de sleepknop','Verschijnt als je de knop aanwijst.'],opnieuw:['Naam van de knop om opnieuw te breien','Verschijnt als je de knop aanwijst.'],spelstart:['Spelletje: uitleg op een computer'],spelveeg:['Spelletje: uitleg op een gsm'],spelen:['Snake: startknop'],spelaf:['Spelletje: als je af bent','Daarna komen je punten.'],nogeens:['Spelletje: opnieuw spelen'],punten:['Spelletje: woord voor de punten'],jenaam:['Score: vraag naar je naam'],bewaarscore:['Score: bewaarknop'],scorebewaard:['Score: als het bewaren gelukt is'],scoremislukt:['Score: als het bewaren mislukt'],scorelijst:['Titel van de scorelijst'],scoreleeg:['Scorelijst zonder scores'],terug:['Link terug, op projectpagina’s'],nietklaar:['Melding als een project nog niet bestaat'],taalknop:['Taalknop','Hier staat de naam van de andere taal.']};
 const KERST=kopie(LAPPEN);
 const S={tab:'lappen',seizoenen:{},plek:null,teksten:null,deken:null,projecten:[],project:null,vuil:new Set(),wegFotos:[],nieuweFotos:[],pen:{tool:'pen',kleur:5,spiegel:false,terug:[]}};
 const vuil=w=>{S.vuil.add(w);balk()};
@@ -32,13 +32,13 @@ start(async(u,mag,fout)=>{
 /* ---------- raamwerk ---------- */
 let bar,hoofd;
 // #lappen, #teksten, #projecten of #project=naam opent meteen het juiste deel
-function naarAdres(){const[w,id]=location.hash.slice(1).split('=');if(w==='project'){S.tab='projecten';if(!S.vuil.has('project')){const p=S.projecten.find(q=>q.id===id);S.project=p?kopie(p):null}}else if(['lappen','teksten','projecten'].includes(w)){S.tab=w;if(!S.vuil.has('project'))S.project=null}}
+function naarAdres(){const[w,id]=location.hash.slice(1).split('=');if(w==='project'){S.tab='projecten';if(!S.vuil.has('project')){const p=S.projecten.find(q=>q.id===id);S.project=p?kopie(p):null}}else if(['lappen','teksten','projecten','scores'].includes(w)){S.tab=w;if(!S.vuil.has('project'))S.project=null}}
 addEventListener('hashchange',()=>{if(S.deken){naarAdres();toon()}});
 function toon(){
   const tab=(id,n)=>h('button',{'aria-current':S.tab===id?'page':null,onclick:()=>{S.tab=id;history.replaceState(null,'','#'+id);S.project=S.vuil.has('project')?S.project:null;toon()}},n);
   hoofd=h('main');bar=h('div',{class:'bewaar'});
-  vulIn(app,h('header',{},h('img',{src:'../favicon.svg',alt:''}),h('nav',{'aria-label':'Onderdelen'},h('a',{href:'../'},'Trui'),tab('lappen','Lappen'),tab('teksten','Teksten'),tab('projecten','Projecten')),h('div',{class:'rechts'},lokaal?h('span',{style:'align-self:center;font-weight:700'},'Lokale test'):null,h('button',{onclick:()=>{if(S.vuil.size)return meld('Bewaar eerst je wijzigingen.',1);try{localStorage.removeItem('ursacor-beheer')}catch{}logout()}},lokaal?'Sluiten':'Uitloggen'))),hoofd,bar);
-  ({lappen:toonLappen,teksten:toonTeksten,projecten:toonProjecten})[S.tab]();balk();
+  vulIn(app,h('header',{},h('img',{src:'../favicon.svg',alt:''}),h('nav',{'aria-label':'Onderdelen'},h('a',{href:'../'},'Trui'),tab('lappen','Lappen'),tab('teksten','Teksten'),tab('projecten','Projecten'),tab('scores','Scores')),h('div',{class:'rechts'},lokaal?h('span',{style:'align-self:center;font-weight:700'},'Lokale test'):null,h('button',{onclick:()=>{if(S.vuil.size)return meld('Bewaar eerst je wijzigingen.',1);try{localStorage.removeItem('ursacor-beheer')}catch{}logout()}},lokaal?'Sluiten':'Uitloggen'))),hoofd,bar);
+  ({lappen:toonLappen,teksten:toonTeksten,projecten:toonProjecten,scores:toonScores})[S.tab]();balk();
 }
 function balk(){bar.hidden=!S.vuil.size;bar.style.display=S.vuil.size?'':'none';bar.replaceChildren(h('span',{},'Nog niet bewaard'),h('button',{class:'knop',onclick:bewaar},'Bewaar'))}
 async function bewaar(e){
@@ -67,7 +67,7 @@ const keurDeken=()=>{const f=S.deken.lappen.find(l=>l.soort==='adres'&&l.link&&!
 const opPlek=(l,p)=>l.find(q=>q.plek[0]===p[0]&&q.plek[1]===p[1]);
 function voorSeizoen(id){
   if(id===S.deken.seizoen)return S.deken;
-  const eerder=S.seizoenen[id],vast=S.deken.lappen.filter(l=>lapLink(l)),los=(eerder?.lappen||[]).filter(l=>!lapLink(l)),begin=seizoenLappen(id,KERST);
+  const eerder=S.seizoenen[id],vast=S.deken.lappen.filter(l=>lapLink(l)||l.spel),los=(eerder?.lappen||[]).filter(l=>!lapLink(l)&&!l.spel),begin=seizoenLappen(id,KERST);
   return{seizoen:id,beer:eerder?.beer||SEIZOENEN[id].beer,lappen:kopie(begin.map(l=>opPlek(vast,l.plek)||opPlek(los,l.plek)||l))};
 }
 let wisselt=false;
@@ -81,16 +81,16 @@ async function kiesSeizoen(id){
   }catch(x){meld(x.code==='permission-denied'?'Dit account mag niet bewaren.':x.message,1)}
   wisselt=false;if(S.tab==='lappen')toonLappen();balk();
 }
-const seizoenKeuze=()=>h('section',{class:'seizoenen'},h('h1',{},'Seizoen'),h('p',{class:'hulp'},'Een klik en de site verandert meteen. Lappen met een link blijven liggen, en je eigen aanpassingen per seizoen worden onthouden.'),h('div',{class:'rijtje'},Object.entries(SEIZOENEN).map(([id,z])=>{const c=h('canvas',{'aria-hidden':'true'}),aan=S.deken.seizoen===id;tekenDeken(c,voorSeizoen(id));return h('button',{...druk(aan),onclick:()=>kiesSeizoen(id)},c,h('span',{},z.naam,aan?h('small',{},'Nu op de site'):null))})));
+const seizoenKeuze=()=>h('section',{class:'seizoenen'},h('h1',{},'Seizoen'),h('p',{class:'hulp'},'Een klik en de site verandert meteen. Lappen met een link of spelletje blijven liggen, en je eigen aanpassingen per seizoen worden onthouden.'),h('div',{class:'rijtje'},Object.entries(SEIZOENEN).map(([id,z])=>{const c=h('canvas',{'aria-hidden':'true'}),aan=S.deken.seizoen===id;tekenDeken(c,voorSeizoen(id));return h('button',{...druk(aan),onclick:()=>kiesSeizoen(id)},c,h('span',{},z.naam,aan?h('small',{},'Nu op de site'):null))})));
 function toonLappen(){
   dekenC=h('canvas',{'aria-hidden':'true'});const knoppen=[];
   for(let j=0;j<6;j++)for(let i=0;i<8;i++){
     const mid=(i===3||i===4)&&(j===2||j===3);if(mid&&!(i===3&&j===2))continue;
     const l=mid?null:S.deken.lappen.find(q=>q.plek[0]===i&&q.plek[1]===j),aan=S.plek&&S.plek[0]===i&&S.plek[1]===j;
-    knoppen.push(h('button',{...druk(aan),class:l&&lapLink(l)?'link':null,style:`grid-area:${j+1}/${i+1}/span ${mid?2:1}/span ${mid?2:1}`,'aria-label':mid?'De beer':(l?.naam?.nl||PNAAM[l?.patroon]||'Lege lap')+`, rij ${j+1}, kolom ${i+1}`,onclick:()=>{S.plek=[i,j];S.pen.terug=[];if(!mid&&!l)S.deken.lappen.push({plek:[i,j],patroon:'vraag',grond:'ecru',naam:{nl:'',en:''},link:''});toonLappen();if(innerWidth<=860)paneel.scrollIntoView()}}));
+    knoppen.push(h('button',{...druk(aan),class:l&&(lapLink(l)||l.spel)?'link':null,style:`grid-area:${j+1}/${i+1}/span ${mid?2:1}/span ${mid?2:1}`,'aria-label':mid?'De beer':(l?.naam?.nl||SPELLEN[l?.spel]?.naam||PNAAM[l?.patroon]||'Lege lap')+`, rij ${j+1}, kolom ${i+1}`,onclick:()=>{S.plek=[i,j];S.pen.terug=[];if(!mid&&!l)S.deken.lappen.push({plek:[i,j],patroon:'vraag',grond:'ecru',naam:{nl:'',en:''},link:''});toonLappen();if(innerWidth<=860)paneel.scrollIntoView()}}));
   }
   paneel=h('section',{style:'scroll-margin-top:110px'});
-  vulIn(hoofd,seizoenKeuze(),h('div',{class:'deel'},h('section',{class:'vast'},h('h1',{},'De deken'),h('p',{class:'hulp',style:'margin-top:8px'},'Kies een lap om aan te passen. Een wit bolletje betekent dat de lap een link heeft.'),h('div',{class:'deken'},dekenC,h('div',{},knoppen))),paneel));
+  vulIn(hoofd,seizoenKeuze(),h('div',{class:'deel'},h('section',{class:'vast'},h('h1',{},'De deken'),h('p',{class:'hulp',style:'margin-top:8px'},'Kies een lap om aan te passen. Een wit bolletje betekent dat de lap een link of spelletje heeft.'),h('div',{class:'deken'},dekenC,h('div',{},knoppen))),paneel));
   tekenDeken(dekenC);toonLap();
 }
 const buren=l=>[[1,0],[0,1],[-1,0],[0,-1]].map(([p,q])=>[mod(l.plek[0]+p,8),mod(l.plek[1]+q,6)]).map(([i,j])=>(i===3||i===4)&&(j===2||j===3)?{grond:'groen'}:S.deken.lappen.find(q=>q.plek[0]===i&&q.plek[1]===j)).filter(Boolean);
@@ -99,18 +99,19 @@ function toonLap(){
   if(!S.plek){vulIn(paneel,h('h2',{},'Nog geen lap gekozen'),h('p',{},'Klik links op een lap, of op de beer om zijn kledij te kiezen.'));return}
   const l=lapVan(),her=()=>{vuil('deken');tekenDeken(dekenC);toonLap()};
   if(!l){vulIn(paneel,h('h2',{},'De beer'),h('p',{class:'hulp'},'Wat draagt hij dit seizoen?'),h('div',{class:'keuze'},Object.entries(BEREN).map(([k,n])=>h('button',{...druk(S.deken.beer===k),onclick:()=>{S.deken.beer=k;her()}},n))));return}
-  l.naam??={nl:'',en:''};l.soort??=l.project?'project':l.link?'adres':'geen';
+  l.naam??={nl:'',en:''};l.soort??=l.spel?'spel':l.project?'project':l.link?'adres':'geen';
   const eigen=!!l.tekening,kleurRij=(veld,lijst,auto)=>h('div',{class:'kleuren'},auto?h('button',{...druk(!l[veld]),'aria-label':'Automatisch',title:'Automatisch',style:'background:#fffaf0',onclick:()=>{delete l[veld];her()}},'auto'):null,lijst.map(k=>h('button',{...druk(l[veld]===k),'aria-label':KNAAM[k],title:KNAAM[k],style:'background:'+KLEUR[NAAM[k]],onclick:()=>{l[veld]=k;her()}})));
   const patronen=()=>h('div',{class:'patronen'},MOTIEVEN.map(m=>{const c=h('canvas',{'aria-hidden':'true'});const b=h('button',{...druk(l.patroon===m),onclick:()=>{l.patroon=m;her()}},c,PNAAM[m]);requestAnimationFrame(()=>tekenDoek(c,lapDoek({...l,tekening:null,patroon:m})));return b}));
   const koppel=()=>l.soort==='project'?h('label',{},'Project',h('select',{onchange:e=>{l.project=e.target.value;const p=S.projecten.find(q=>q.id===l.project);if(p&&!l.naam.nl)l.naam=kopie(p.titel);her()}},h('option',{value:''},'Kies een project'),S.projecten.map(p=>h('option',{value:p.id,selected:p.id===l.project},(p.titel?.nl||p.id)+(p.gepubliceerd?'':' (concept)'))))):l.soort==='adres'?h('label',{},'Adres',h('input',{type:'url',placeholder:'https://',value:l.link||'',oninput:e=>{l.link=e.target.value.trim();vuil('deken')}})):null;
-  vulIn(paneel,h('h2',{},l.naam.nl||(eigen?'Eigen tekening':PNAAM[l.patroon])),
-    h('h3',{},'Waar gaat de lap naartoe?'),h('div',{class:'keuze'},[['geen','Nergens'],['project','Een project'],['adres','Een ander adres']].map(([k,n])=>h('button',{...druk(l.soort===k),onclick:()=>{l.soort=k;if(k!=='project')delete l.project;if(k!=='adres')l.link='';her()}},n))),koppel(),
+  vulIn(paneel,h('h2',{},l.naam.nl||SPELLEN[l.spel]?.naam||(eigen?'Eigen tekening':PNAAM[l.patroon])),
+    h('h3',{},'Wat doet de lap?'),h('div',{class:'keuze'},[['geen','Niets'],['project','Opent een project'],['adres','Opent een adres'],['spel','Snake']].map(([k,n])=>h('button',{...druk(l.soort===k),onclick:()=>{if(l.soort===k)return;if(k==='spel'||l.spel)l.naam={nl:'',en:''};l.soort=k;if(k==='spel'){l.voor=kopie({grond:l.grond,kleur:l.kleur,kleur2:l.kleur2});delete l.kleur;delete l.kleur2;l.spel='snake'}else if(l.spel){delete l.spel;delete l.kleur;delete l.kleur2;Object.assign(l,l.voor);delete l.voor}if(k!=='project')delete l.project;if(k!=='adres')l.link='';her()}},n))),koppel(),
     l.soort==='project'&&l.project&&!S.projecten.find(p=>p.id===l.project)?.gepubliceerd?h('p',{class:'waarschuwing'},'Dit project is nog een concept. Bezoekers zien “nog niet klaar”.'):null,
-    l.soort!=='geen'?tweeTalig(l,'naam','Naam op de lap',()=>vuil('deken'),false,40):null,
+    l.spel?h('p',{class:'hulp',style:'margin-top:12px'},'De slang speelt vanzelf. Wie op de lap klikt, stuurt zelf met de pijltjes of door te vegen. Kies “Niets” om het spel weg te halen, dan komt je vorige tekening terug.'):null,
+    l.soort!=='geen'?tweeTalig(l,'naam',l.spel?'Naam op de lap, leeg is Snake':'Naam op de lap',()=>vuil('deken'),false,40):null,
     h('h3',{},'Grondkleur'),kleurRij('grond',GROND),
     buren(l).some(b=>b.grond===l.grond)?h('p',{class:'waarschuwing',style:'margin-top:12px'},'Een lap ernaast heeft dezelfde kleur. Dat mag, maar ze lopen in elkaar over.'):null,
-    h('h3',{},'Tekening'),h('div',{class:'keuze'},h('button',{...druk(!eigen),onclick:()=>{if(eigen){l.bewaard=l.tekening;delete l.tekening;her()}}},'Patroon kiezen'),h('button',{...druk(eigen),onclick:()=>{if(!eigen){l.tekening=l.bewaard||leeg();delete l.bewaard;S.pen.terug=[];her()}}},'Zelf tekenen')),
-    eigen?tekenscherm(l):[patronen(),h('h3',{},'Eerste kleur'),kleurRij('kleur',Object.keys(NAAM),true),h('h3',{},'Tweede kleur'),kleurRij('kleur2',Object.keys(NAAM),true)]);
+    ...l.spel?[h('h3',{},'Kleur van de slang'),kleurRij('kleur',Object.keys(NAAM),true),h('h3',{},'Kleur van het appeltje'),kleurRij('kleur2',Object.keys(NAAM),true)]:[h('h3',{},'Tekening'),h('div',{class:'keuze'},h('button',{...druk(!eigen),onclick:()=>{if(eigen){l.bewaard=l.tekening;delete l.tekening;her()}}},'Patroon kiezen'),h('button',{...druk(eigen),onclick:()=>{if(!eigen){l.tekening=l.bewaard||leeg();delete l.bewaard;S.pen.terug=[];her()}}},'Zelf tekenen')),
+    eigen?tekenscherm(l):[patronen(),h('h3',{},'Eerste kleur'),kleurRij('kleur',Object.keys(NAAM),true),h('h3',{},'Tweede kleur'),kleurRij('kleur2',Object.keys(NAAM),true)]]);
 }
 
 /* ---------- zelf tekenen ---------- */
@@ -144,6 +145,17 @@ function tekenscherm(l){
 /* ---------- teksten ---------- */
 const keurTeksten=()=>{for(const l of['nl','en']){const w=(S.teksten.gebreid[l]||'').trim();if(l==='nl'&&!w)return'Het gebreide woord mag niet leeg zijn.';if([...w].length>7)return'Het gebreide woord mag hoogstens 7 tekens hebben.';if(/[^A-Z0-9!?\- ]/i.test(w))return'In het gebreide woord kunnen alleen letters zonder accent, cijfers, ! ? en -.'}return null};
 function toonTeksten(){vulIn(hoofd,h('h1',{},'Teksten'),h('p',{class:'hulp',style:'margin:8px 0 22px'},'Laat het Engels leeg om daar de Nederlandse tekst te tonen.'),...Object.entries(TNAAM).map(([k,[n,u]])=>h('section',{class:'tekstrij'},u?h('p',{class:'hulp'},u):null,tweeTalig(S.teksten,k,n,()=>vuil('teksten'),k==='intro'||k==='uitleg',k==='gebreid'?7:null))))}
+
+/* ---------- scores van Snake ---------- */
+async function toonScores(){
+  const lijstje=h('div',{},h('p',{},'Scores laden…'));vulIn(hoofd,h('h1',{},'Scores'),h('p',{class:'hulp',style:'margin:8px 0 22px'},'Alles wat spelers bij Snake bewaarden, hoogste eerst. ',h('a',{href:'../snake/'},'Bekijk de scorelijst')),lijstje);
+  const dag=t=>{const d=t?.toDate?t.toDate():new Date(t);return isNaN(d)?'':d.toLocaleDateString('nl-BE',{day:'numeric',month:'short',year:'numeric'})};
+  try{
+    const l=(await lijst('scores')).sort((a,b)=>b.punten-a.punten);
+    const rij=s=>{const li=h('li'),gewoon=()=>vulIn(li,h('b',{class:'punten'},String(s.punten)),h('b',{class:'wie'},s.naam),h('span',{},dag(s.tijd)),h('button',{class:'knop licht','aria-label':'Verwijder de score van '+s.naam,onclick:()=>{const ja=h('button',{class:'knop rood',onclick:async()=>{ja.disabled=true;try{await wis('scores/'+s.id);li.remove();meld('Score van '+s.naam+' is verwijderd.');if(!lijstje.querySelector('li'))vulIn(lijstje,h('p',{},'Nog geen scores.'))}catch(x){meld(x.code==='permission-denied'?'Dit account mag geen scores verwijderen.':x.message,1);gewoon()}}},'Verwijder');vulIn(li,h('b',{class:'wie'},'Score van '+s.naam+' verwijderen?'),ja,h('button',{class:'knop licht',onclick:gewoon},'Toch niet'));ja.focus()}},'Verwijder'));gewoon();return li};
+    vulIn(lijstje,l.length?h('ul',{class:'scorelijst'},l.map(rij)):h('p',{},'Nog geen scores.'));
+  }catch(x){vulIn(lijstje,h('p',{class:'waarschuwing'},x.code==='permission-denied'?'De databaseregels laten dit nog niet toe.':x.message))}
+}
 
 /* ---------- projecten ---------- */
 const BNAAM={titel:'Tussentitel',tekst:'Tekst',foto:'Foto',link:'Knop met link'};

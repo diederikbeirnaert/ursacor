@@ -7,6 +7,8 @@ Diederik zijn speeltuin voor projectjes en testjes. Een gebreide lappendeken met
 - `admin/`: de webeditor
 - `beheer.js`: navigatiebalk als je bent ingelogd als beheerder
 - `project/`: de pagina van een project
+- `spel.js` en `spel.css`: spelletjes in een lap (Snake) met puntentelling
+- `snake/`: Snake op een eigen pagina, met de scorelijst
 - `firestore.rules`: wie wat mag lezen en schrijven (plakken in de Firebase-console na een wijziging)
 - `brei.js`: kleuren, letters, beer en patronen
 - `trui.js`: slepen, breien en tekenen op het scherm

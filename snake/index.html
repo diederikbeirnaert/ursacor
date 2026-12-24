@@ -1,0 +1,19 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover"><title>Snake | Ursacor</title>
+<meta name="description" content="Snake, gebreid in wol. Speel mee en zet je naam op de scorelijst.">
+<meta name="theme-color" content="#125240"><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../spel.css">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;min-height:100vh;background:#125240;color:#fbeedd;font:500 18px/1.4 "Familjen Grotesk",sans-serif}
+.balk{display:flex;justify-content:space-between;gap:16px;padding:10px max(5vw,16px);font-weight:700}.balk a,.balk button{color:inherit;font:inherit;background:none;border:0;padding:0;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #ffc93c;outline-offset:3px}
+main{display:grid;grid-template-columns:auto minmax(240px,340px);gap:clamp(28px,5vw,72px);justify-content:center;align-items:start;padding:clamp(4px,1vw,16px) max(4vw,12px) 60px}
+h1{font-size:clamp(38px,5vw,60px);line-height:1;margin:0}.stand{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}.stand p{margin:0;font-weight:700;font-size:20px;text-align:right}
+#veld{position:relative;width:min(640px,calc(100vw - 24px),calc(100svh - 200px));min-width:270px}#veld canvas{display:block;width:100%;aspect-ratio:29/29.4;box-shadow:7px 10px 0 #06271ecc}
+#laag{position:absolute;inset:0;cursor:pointer;touch-action:none}#laag[hidden]{display:none}#speel{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);min-height:52px;padding:0 24px;background:#fffaf0;color:#2b1410;border:solid #d12a35;border-width:0 5px;box-shadow:3px 5px 0 #06271e99;font:700 21px "Familjen Grotesk",sans-serif;white-space:nowrap;cursor:pointer}#speel:hover{background:#ffc93c}#speel[hidden]{display:none}
+.af{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+section.scores{background:#fffaf0;color:#2b1410;border:solid #d12a35;border-width:0 5px;box-shadow:4px 6px 0 #06271e99;padding:20px}h2{font-size:26px;line-height:1.1;margin:0 0 10px}ol{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;padding:8px 0;border-top:1.5px solid #2b141033}li span{width:26px}li span:last-child{text-align:right}li b{flex:1;overflow-wrap:anywhere}.scores p{margin:0}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);justify-items:center}#veld,.scores,.stand{width:min(640px,calc(100vw - 24px))}}
+</style></head><body><div class="balk"><a href="../" data-t="terug"></a><button id="taal" data-t="taalknop"></button></div>
+<main><div><div class="stand"><h1>Snake</h1><p role="status"></p></div><div id="veld"><canvas role="img" aria-label="Snake, gebreid in wol"></canvas><div id="laag" hidden></div><button id="speel" data-t="spelen"></button><div class="af" hidden></div></div></div>
+<section class="scores"><h2 data-t="scorelijst"></h2><ol></ol><p hidden></p></section></main>
+<script src="../firebase-config.js"></script><script src="../teksten.js"></script><script src="../lappen.js"></script><script src="../spel.js"></script><script src="../brei.js"></script><script src="../bron.js"></script><script src="../beheer.js"></script><script src="snake.js"></script></body></html>

@@ -19,25 +19,29 @@ addEventListener('beforeunload',e=>{if(S.vuil.size)e.preventDefault()});
 /* ---------- toegang ---------- */
 const poort=(...k)=>vulIn(app,h('div',{class:'poort'},h('img',{src:'../favicon.svg',alt:''}),...k));
 start(async(u,mag,fout)=>{
+  try{mag?localStorage.setItem('ursacor-beheer','1'):localStorage.removeItem('ursacor-beheer')}catch{}
   if(!u){poort(h('h1',{},'Ursacor editor'),fout?h('p',{},fout):h('button',{class:'knop licht',onclick:async e=>{e.target.disabled=true;try{await login()}catch(x){meld(x.code==='auth/popup-closed-by-user'?'Het inlogvenster is gesloten.':'Inloggen lukt niet: '+x.message,1)}e.target.disabled=false}},'Inloggen met Google'));return}
   if(!mag){poort(h('h1',{},'Je bent geen beheerder'),h('p',{},'Dit account mag de site niet aanpassen. Voeg deze gebruikers-id toe aan de beheerders in Firebase:'),h('code',{},u.uid),fout?h('p',{},fout):null,h('div',{class:'rij'},h('button',{class:'knop licht',onclick:()=>location.reload()},'Opnieuw proberen'),h('button',{class:'knop licht',onclick:logout},'Uitloggen')));return}
   try{
     const[t,d,p]=await Promise.all([lees('site/teksten'),lees('site/deken'),lijst('projecten')]);
-    gebruikInhoud({teksten:t,deken:d});S.teksten=kopie(TEKSTEN);S.deken={lappen:kopie(LAPPEN),beer:window.BEER||'muts'};S.projecten=p;toon();
+    gebruikInhoud({teksten:t,deken:d});S.teksten=kopie(TEKSTEN);S.deken={lappen:kopie(LAPPEN),beer:window.BEER||'muts'};S.projecten=p;naarAdres();toon();
   }catch(x){poort(h('h1',{},'Laden is mislukt'),h('p',{},x.message),h('button',{class:'knop licht',onclick:()=>location.reload()},'Opnieuw proberen'))}
 }).catch(x=>poort(h('h1',{},'De editor start niet'),h('p',{},x.message)));
 
 /* ---------- raamwerk ---------- */
 let bar,hoofd;
+// #lappen, #teksten, #projecten of #project=naam opent meteen het juiste deel
+function naarAdres(){const[w,id]=location.hash.slice(1).split('=');if(w==='project'){S.tab='projecten';if(!S.vuil.has('project')){const p=S.projecten.find(q=>q.id===id);S.project=p?kopie(p):null}}else if(['lappen','teksten','projecten'].includes(w)){S.tab=w;if(!S.vuil.has('project'))S.project=null}}
+addEventListener('hashchange',()=>{if(S.deken){naarAdres();toon()}});
 function toon(){
-  const tab=(id,n)=>h('button',{'aria-current':S.tab===id?'page':null,onclick:()=>{S.tab=id;S.project=S.vuil.has('project')?S.project:null;toon()}},n);
+  const tab=(id,n)=>h('button',{'aria-current':S.tab===id?'page':null,onclick:()=>{S.tab=id;history.replaceState(null,'','#'+id);S.project=S.vuil.has('project')?S.project:null;toon()}},n);
   hoofd=h('main');bar=h('div',{class:'bewaar'});
-  vulIn(app,h('header',{},h('img',{src:'../favicon.svg',alt:''}),h('nav',{'aria-label':'Onderdelen'},tab('lappen','Lappen'),tab('teksten','Teksten'),tab('projecten','Projecten')),h('div',{class:'rechts'},lokaal?h('span',{style:'align-self:center;font-weight:700'},'Lokale test'):null,h('a',{href:'../',target:'_blank',rel:'noopener'},'Bekijk de site'),h('button',{onclick:()=>{if(S.vuil.size)return meld('Bewaar eerst je wijzigingen.',1);logout()}},lokaal?'Sluiten':'Uitloggen'))),hoofd,bar);
+  vulIn(app,h('header',{},h('img',{src:'../favicon.svg',alt:''}),h('nav',{'aria-label':'Onderdelen'},h('a',{href:'../'},'Trui'),tab('lappen','Lappen'),tab('teksten','Teksten'),tab('projecten','Projecten')),h('div',{class:'rechts'},lokaal?h('span',{style:'align-self:center;font-weight:700'},'Lokale test'):null,h('button',{onclick:()=>{if(S.vuil.size)return meld('Bewaar eerst je wijzigingen.',1);try{localStorage.removeItem('ursacor-beheer')}catch{}logout()}},lokaal?'Sluiten':'Uitloggen'))),hoofd,bar);
   ({lappen:toonLappen,teksten:toonTeksten,projecten:toonProjecten})[S.tab]();balk();
 }
 function balk(){bar.hidden=!S.vuil.size;bar.style.display=S.vuil.size?'':'none';bar.replaceChildren(h('span',{},'Nog niet bewaard'),h('button',{class:'knop',onclick:bewaar},'Bewaar'))}
 async function bewaar(e){
-  const k=e?.target;if(k)k.disabled=true;
+  const k=e?.target;if(k)k.disabled=true;const concept=S.vuil.size===1&&S.vuil.has('project')&&!S.project.gepubliceerd;
   try{
     if(S.vuil.has('project')){const f=keurProject();if(f)throw new Error(f)}
     if(S.vuil.has('teksten')){const f=keurTeksten();if(f)throw new Error(f)}
@@ -45,7 +49,7 @@ async function bewaar(e){
     if(S.vuil.has('teksten')){await schrijf('site/teksten',S.teksten);S.vuil.delete('teksten')}
     if(S.vuil.has('deken')){await schrijf('site/deken',{beer:S.deken.beer,lappen:S.deken.lappen.map(({soort,bewaard,...l})=>l)});S.vuil.delete('deken')}
     if(S.vuil.has('project')){const{id,...p}=S.project;p.bijgewerkt=new Date().toISOString();delete p.nieuw;await schrijf('projecten/'+id,p);S.vuil.delete('project');const i=S.projecten.findIndex(q=>q.id===id),n=kopie({id,...p});i<0?S.projecten.push(n):S.projecten[i]=n;S.project.nieuw=undefined;S.nieuweFotos=[];const blijft=new Set(p.blokken.map(b=>b.foto));for(const f of S.wegFotos.splice(0))if(!blijft.has(f))await wis('fotos/'+f).catch(()=>{})}
-    meld('Bewaard, het staat op de site.');balk();if(S.tab==='projecten')toonProjecten();
+    meld(concept?'Bewaard als concept, alleen jij ziet het.':'Bewaard, het staat op de site.');balk();if(S.tab==='projecten')toonProjecten();
   }catch(x){meld(x.code==='permission-denied'?'Dit account mag niet bewaren.':x.message,1);if(k)k.disabled=false}
 }
 const tweeTalig=(obj,sleutel,naam,bij,groot,max)=>{obj[sleutel]??={nl:'',en:''};const t=obj[sleutel];return h('div',{class:'twee'},['nl','en'].map(l=>h('label',{},naam+(l==='nl'?' (Nederlands)':' (Engels)'),h(groot?'textarea':'input',{type:groot?null:'text',maxlength:max,value:t[l]||'',oninput:e=>{t[l]=e.target.value;bij()}}))))};

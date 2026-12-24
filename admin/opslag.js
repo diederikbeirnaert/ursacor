@@ -7,6 +7,7 @@ const zet=o=>localStorage.setItem(SLOT,JSON.stringify(o));
 const ref=pad=>F.doc(db,...pad.split('/'));
 export async function start(bij){
   if(lokaal){bij({uid:'lokaal'},true);return}
+  if(!window.isSecureContext){bij(null,false,'De beveiligde verbinding (https) is nog niet klaar. Probeer het later opnieuw.');return}
   if(!window.FIREBASE){bij(null,false,'De database is nog niet gekoppeld.');return}
   const [app,a,f]=await Promise.all(['app','auth','firestore'].map(m=>import(V+m+'.js')));
   A=a;F=f;const p=app.initializeApp(window.FIREBASE);auth=A.getAuth(p);db=F.getFirestore(p);

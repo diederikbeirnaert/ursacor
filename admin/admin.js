@@ -9,10 +9,11 @@ const druk=v=>({'aria-pressed':String(!!v)});
 
 const KNAAM={groen:'Dennengroen',ecru:'Ecru',rood:'Kerstrood',roze:'Blosroze',donker:'Drop',geel:'Beergeel',oker:'Oker',lichtgroen:'Mosgroen',nachtgroen:'Nachtgroen',lichtgeel:'Buikgeel'};
 const GROND=['groen','rood','ecru','geel','roze','lichtgroen','nachtgroen'];
-const PNAAM={hart:'Hart',vlok:'Vlok',boom:'Den',pak:'Cadeau',poten:'Poten',bal:'Kerstbal',zigzag:'Zigzag',honing:'Honing',sok:'Kous',huis:'Huis',beer:'Beer',ster:'Ster',vraag:'Komt nog'};
-const BEREN={muts:'Kerstmuts',sjaal:'Sjaal',bloem:'Bloemen',bril:'Zonnebril',niets:'Niets'};
+const PNAAM={hart:'Hart',vlok:'Vlok',boom:'Den',pak:'Cadeau',poten:'Poten',bal:'Kerstbal',zigzag:'Zigzag',honing:'Honing',sok:'Kous',huis:'Huis',beer:'Beer',ster:'Ster',vraag:'Komt nog',sneeuwman:'Sneeuwman',want:'Want',tulp:'Tulp',vlinder:'Vlinder',bij:'Bij',ei:'Paasei',zon:'Zon',ijsje:'IJsje',meloen:'Meloen',parasol:'Parasol',blad:'Blad',paddenstoel:'Paddenstoel',pompoen:'Pompoen',eikel:'Eikel'};
+const BEREN={muts:'Kerstmuts',sjaal:'Sjaal',bloem:'Bloemen',bril:'Zonnebril',bladeren:'Bladerkrans',niets:'Niets'};
 const TNAAM={gebreid:['Gebreid woord','Hoogstens 7 letters of cijfers, dat past op een gsm.'],titel:['Titel op het label'],intro:['Tekst onder de titel'],uitleg:['Uitleg over slepen en breien'],slepen:['Naam van de sleepknop','Verschijnt als je de knop aanwijst.'],opnieuw:['Naam van de knop om opnieuw te breien','Verschijnt als je de knop aanwijst.'],terug:['Link terug, op projectpagina’s'],nietklaar:['Melding als een project nog niet bestaat'],taalknop:['Taalknop','Hier staat de naam van de andere taal.']};
-const S={tab:'lappen',plek:null,teksten:null,deken:null,projecten:[],project:null,vuil:new Set(),wegFotos:[],nieuweFotos:[],pen:{tool:'pen',kleur:5,spiegel:false,terug:[]}};
+const KERST=kopie(LAPPEN);
+const S={tab:'lappen',seizoenen:{},plek:null,teksten:null,deken:null,projecten:[],project:null,vuil:new Set(),wegFotos:[],nieuweFotos:[],pen:{tool:'pen',kleur:5,spiegel:false,terug:[]}};
 const vuil=w=>{S.vuil.add(w);balk()};
 addEventListener('beforeunload',e=>{if(S.vuil.size)e.preventDefault()});
 
@@ -23,8 +24,8 @@ start(async(u,mag,fout)=>{
   if(!u){poort(h('h1',{},'Ursacor editor'),fout?h('p',{},fout):h('button',{class:'knop licht',onclick:async e=>{e.target.disabled=true;try{await login()}catch(x){meld(x.code==='auth/popup-closed-by-user'?'Het inlogvenster is gesloten.':'Inloggen lukt niet: '+x.message,1)}e.target.disabled=false}},'Inloggen met Google'));return}
   if(!mag){poort(h('h1',{},'Je bent geen beheerder'),h('p',{},'Dit account mag de site niet aanpassen. Voeg deze gebruikers-id toe aan de beheerders in Firebase:'),h('code',{},u.uid),fout?h('p',{},fout):null,h('div',{class:'rij'},h('button',{class:'knop licht',onclick:()=>location.reload()},'Opnieuw proberen'),h('button',{class:'knop licht',onclick:logout},'Uitloggen')));return}
   try{
-    const[t,d,p]=await Promise.all([lees('site/teksten'),lees('site/deken'),lijst('projecten')]);
-    gebruikInhoud({teksten:t,deken:d});S.teksten=kopie(TEKSTEN);S.deken={lappen:kopie(LAPPEN),beer:window.BEER||'muts'};S.projecten=p;naarAdres();toon();
+    const[t,d,p,z]=await Promise.all([lees('site/teksten'),lees('site/deken'),lijst('projecten'),lees('site/seizoenen')]);S.seizoenen=z||{};
+    gebruikInhoud({teksten:t,deken:d});S.teksten=kopie(TEKSTEN);S.deken={lappen:kopie(LAPPEN),beer:window.BEER||'muts',seizoen:SEIZOENEN[d?.seizoen]?d.seizoen:'kerst'};S.projecten=p;naarAdres();toon();
   }catch(x){poort(h('h1',{},'Laden is mislukt'),h('p',{},x.message),h('button',{class:'knop licht',onclick:()=>location.reload()},'Opnieuw proberen'))}
 }).catch(x=>poort(h('h1',{},'De editor start niet'),h('p',{},x.message)));
 
@@ -45,9 +46,9 @@ async function bewaar(e){
   try{
     if(S.vuil.has('project')){const f=keurProject();if(f)throw new Error(f)}
     if(S.vuil.has('teksten')){const f=keurTeksten();if(f)throw new Error(f)}
-    if(S.vuil.has('deken')){const f=S.deken.lappen.find(l=>l.soort==='adres'&&l.link&&!veiligeLink(l.link));if(f)throw new Error('Het adres bij “'+(f.naam?.nl||PNAAM[f.patroon])+'” moet met https:// of / beginnen.')}
+    if(S.vuil.has('deken'))keurDeken();
     if(S.vuil.has('teksten')){await schrijf('site/teksten',S.teksten);S.vuil.delete('teksten')}
-    if(S.vuil.has('deken')){await schrijf('site/deken',{beer:S.deken.beer,lappen:S.deken.lappen.map(({soort,bewaard,...l})=>l)});S.vuil.delete('deken')}
+    if(S.vuil.has('deken')){await schrijf('site/deken',dekenGegevens(S.deken));S.vuil.delete('deken')}
     if(S.vuil.has('project')){const{id,...p}=S.project;p.bijgewerkt=new Date().toISOString();delete p.nieuw;await schrijf('projecten/'+id,p);S.vuil.delete('project');const i=S.projecten.findIndex(q=>q.id===id),n=kopie({id,...p});i<0?S.projecten.push(n):S.projecten[i]=n;S.project.nieuw=undefined;S.nieuweFotos=[];const blijft=new Set(p.blokken.map(b=>b.foto));for(const f of S.wegFotos.splice(0))if(!blijft.has(f))await wis('fotos/'+f).catch(()=>{})}
     meld(concept?'Bewaard als concept, alleen jij ziet het.':'Bewaard, het staat op de site.');balk();if(S.tab==='projecten')toonProjecten();
   }catch(x){meld(x.code==='permission-denied'?'Dit account mag niet bewaren.':x.message,1);if(k)k.disabled=false}
@@ -56,8 +57,31 @@ const tweeTalig=(obj,sleutel,naam,bij,groot,max)=>{obj[sleutel]??={nl:'',en:''};
 
 /* ---------- lappen ---------- */
 const lapVan=()=>S.deken.lappen.find(l=>l.plek[0]===S.plek[0]&&l.plek[1]===S.plek[1]);
-function tekenDeken(c){const d=deken(vertaal(S.teksten.gebreid,'nl'),S.deken.lappen,S.deken.beer);c.width=d.w*3;c.height=Math.round(d.h*3*.84);const x=c.getContext('2d');for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++){x.fillStyle=KLEUR[d.g[j*d.w+i]];x.fillRect(i*3,Math.floor(j*2.52),3,3)}}
+function tekenDeken(c,z=S.deken){const d=deken(vertaal(S.teksten.gebreid,'nl'),z.lappen,z.beer);c.width=d.w*3;c.height=Math.round(d.h*3*.84);const x=c.getContext('2d');for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++){x.fillStyle=KLEUR[d.g[j*d.w+i]];x.fillRect(i*3,Math.floor(j*2.52),3,3)}}
 let dekenC,paneel;
+const schoon=l=>l.map(({soort,bewaard,...r})=>r),dekenGegevens=d=>({seizoen:d.seizoen,beer:d.beer,lappen:schoon(d.lappen)});
+const keurDeken=()=>{const f=S.deken.lappen.find(l=>l.soort==='adres'&&l.link&&!veiligeLink(l.link));if(f)throw new Error('Het adres bij “'+(f.naam?.nl||PNAAM[f.patroon])+'” moet met https:// of / beginnen.')};
+
+/* ---------- seizoenen ---------- */
+// Lappen met een link blijven liggen. De rest komt uit wat je eerder voor dat seizoen bewaarde, of uit de beginversie.
+const opPlek=(l,p)=>l.find(q=>q.plek[0]===p[0]&&q.plek[1]===p[1]);
+function voorSeizoen(id){
+  if(id===S.deken.seizoen)return S.deken;
+  const eerder=S.seizoenen[id],vast=S.deken.lappen.filter(l=>lapLink(l)),los=(eerder?.lappen||[]).filter(l=>!lapLink(l)),begin=seizoenLappen(id,KERST);
+  return{seizoen:id,beer:eerder?.beer||SEIZOENEN[id].beer,lappen:kopie(begin.map(l=>opPlek(vast,l.plek)||opPlek(los,l.plek)||l))};
+}
+let wisselt=false;
+async function kiesSeizoen(id){
+  if(wisselt||id===S.deken.seizoen)return;wisselt=true;
+  const oud=S.deken;
+  try{
+    keurDeken();const nieuw=voorSeizoen(id),bewaard={...S.seizoenen,[oud.seizoen]:{beer:oud.beer,lappen:schoon(oud.lappen)}};
+    await schrijf('site/seizoenen',bewaard);await schrijf('site/deken',dekenGegevens(nieuw));
+    S.seizoenen=bewaard;S.deken=nieuw;S.plek=null;S.pen.terug=[];S.vuil.delete('deken');meld(SEIZOENEN[id].naam+' staat op de site.');
+  }catch(x){meld(x.code==='permission-denied'?'Dit account mag niet bewaren.':x.message,1)}
+  wisselt=false;if(S.tab==='lappen')toonLappen();balk();
+}
+const seizoenKeuze=()=>h('section',{class:'seizoenen'},h('h1',{},'Seizoen'),h('p',{class:'hulp'},'Een klik en de site verandert meteen. Lappen met een link blijven liggen, en je eigen aanpassingen per seizoen worden onthouden.'),h('div',{class:'rijtje'},Object.entries(SEIZOENEN).map(([id,z])=>{const c=h('canvas',{'aria-hidden':'true'}),aan=S.deken.seizoen===id;tekenDeken(c,voorSeizoen(id));return h('button',{...druk(aan),onclick:()=>kiesSeizoen(id)},c,h('span',{},z.naam,aan?h('small',{},'Nu op de site'):null))})));
 function toonLappen(){
   dekenC=h('canvas',{'aria-hidden':'true'});const knoppen=[];
   for(let j=0;j<6;j++)for(let i=0;i<8;i++){
@@ -66,7 +90,7 @@ function toonLappen(){
     knoppen.push(h('button',{...druk(aan),class:l&&lapLink(l)?'link':null,style:`grid-area:${j+1}/${i+1}/span ${mid?2:1}/span ${mid?2:1}`,'aria-label':mid?'De beer':(l?.naam?.nl||PNAAM[l?.patroon]||'Lege lap')+`, rij ${j+1}, kolom ${i+1}`,onclick:()=>{S.plek=[i,j];S.pen.terug=[];if(!mid&&!l)S.deken.lappen.push({plek:[i,j],patroon:'vraag',grond:'ecru',naam:{nl:'',en:''},link:''});toonLappen();if(innerWidth<=860)paneel.scrollIntoView()}}));
   }
   paneel=h('section',{style:'scroll-margin-top:110px'});
-  vulIn(hoofd,h('div',{class:'deel'},h('section',{class:'vast'},h('h1',{},'De deken'),h('p',{class:'hulp',style:'margin-top:8px'},'Kies een lap om aan te passen. Een wit bolletje betekent dat de lap een link heeft.'),h('div',{class:'deken'},dekenC,h('div',{},knoppen))),paneel));
+  vulIn(hoofd,seizoenKeuze(),h('div',{class:'deel'},h('section',{class:'vast'},h('h1',{},'De deken'),h('p',{class:'hulp',style:'margin-top:8px'},'Kies een lap om aan te passen. Een wit bolletje betekent dat de lap een link heeft.'),h('div',{class:'deken'},dekenC,h('div',{},knoppen))),paneel));
   tekenDeken(dekenC);toonLap();
 }
 const buren=l=>[[1,0],[0,1],[-1,0],[0,-1]].map(([p,q])=>[mod(l.plek[0]+p,8),mod(l.plek[1]+q,6)]).map(([i,j])=>(i===3||i===4)&&(j===2||j===3)?{grond:'groen'}:S.deken.lappen.find(q=>q.plek[0]===i&&q.plek[1]===j)).filter(Boolean);

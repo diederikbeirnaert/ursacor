@@ -1,4 +1,4 @@
-// Elke lap van de deken is een los gegeven. Later komt dit uit de database en vul je het in via /admin.
+// Beginversie van de deken. Wat je in /admin bewaart, gaat hierop voor.
 // plek: kolom 0-7 en rij 0-5. patroon: naam uit MOTIEVEN. tekening: eigen patroon, rijen met cijfers uit KLEUR of een punt.
 // kleur en kleur2 zijn optioneel. link: waar de lap naartoe gaat als je erop tikt.
 window.LAPPEN=[

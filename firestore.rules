@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Beheerders voeg je alleen toe via de Firebase-console: collectie "beheerders", document-id = je gebruikers-id.
+    function beheer() {
+      return request.auth != null && exists(/databases/$(db)/documents/beheerders/$(request.auth.uid));
+    }
+    match /site/{stuk} {
+      allow get: if true;
+      allow list, write: if beheer();
+    }
+    match /projecten/{id} {
+      allow get: if beheer() || (resource != null && resource.data.gepubliceerd == true);
+      allow list, write: if beheer();
+    }
+    match /fotos/{id} {
+      allow get: if true;
+      allow list, write: if beheer();
+    }
+    match /beheerders/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+  }
+}

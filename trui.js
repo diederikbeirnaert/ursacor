@@ -2,23 +2,27 @@
 const $=s=>document.querySelector(s),stil=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const K=KLEUR;
 const c=$('#brei'),x=c.getContext('2d');
-let taal='nl',W,H,D,cw,ch,C,R,TW,TH,g,sp,camx=0,camy=0,vx=0,vy=0,home=[0,0],tool=-1,mx=-9999,my=-9999,kr=0,doel=0,u=0,sleep=null,vorig=null,tik=null,vingers=new Map(),streek=[],bezig=0,t0=0;
-const T=k=>TEKSTEN[k][taal],SLOT='ursacor-breiwerk-1';
+let taal=kiesTaal(),W,H,D,cw,ch,C,R,TW,TH,g,sp,camx=0,camy=0,vx=0,vy=0,home=[0,0],tool=-1,mx=-9999,my=-9999,kr=0,doel=0,u=0,sleep=null,vorig=null,tik=null,vingers=new Map(),streek=[],bezig=0,t0=0;
+const T=k=>vertaal(TEKSTEN[k],taal),SLOT='ursacor-breiwerk-1';
 // eigen steken van de bezoeker, bewaard in de browser
 let eigen={};try{eigen=JSON.parse(localStorage.getItem(SLOT))||{}}catch{}
 const bewaar=()=>{try{localStorage.setItem(SLOT,JSON.stringify(eigen))}catch{}};
-function patroon(){const d=deken(T('gebreid'),LAPPEN);g=d.g;TW=d.w;TH=d.h;for(const i in eigen)if(i<g.length&&K[eigen[i]])g[i]=eigen[i];home=[112,102]}
+function patroon(){const d=deken(T('gebreid'),LAPPEN,window.BEER||'muts');g=d.g;TW=d.w;TH=d.h;for(const i in eigen)if(i<g.length&&K[eigen[i]])g[i]=eigen[i];home=[112,102]}
 function maat(eerst){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);c.width=W*D;c.height=H*D;cw=W<700?W/47:Math.max(5,Math.min(20,W/100,H/68));ch=cw*.84;C=Math.ceil(W/cw)+1;R=Math.ceil(H/ch)+1;sp=steken(cw,D);if(eerst===true||!g)patroon();if(!sleep){camx=home[0]+.5-W/cw/2;camy=home[1]-(W<700?Math.max(H*.3,(H-290)/2+8):H*.5)/ch}if(eerst===true)u=stil?0:C*R;else u=0;wek()}
 function teken(){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);const n=Math.floor(u),weg=Math.floor(n/C),re=n%C,ra=R-1-weg,fx=camx-Math.floor(camx),fy=camy-Math.floor(camy),X0=Math.floor(camx),Y0=Math.floor(camy),rr=Math.max(70,cw*8),cW=cw*D,cH=ch*D;
 const strook=k=>{x.fillRect(0,k,c.width,Math.max(0,(ra-fy)*cH));if(ra>=0){const br=(C-re-fx)*cW;weg%2?x.fillRect((re-fx)*cW,(ra-fy)*cH+k,c.width,cH):x.fillRect(0,(ra-fy)*cH+k,br,cH)}};
 x.fillStyle='#07281f';strook(0);
 for(let b=0;b<=ra;b++){const rij=mod(Y0+b,TH)*TW;for(let a=0;a<C;a++){if(b===ra&&re&&(weg%2?a<re:a>=C-re))continue;let X=(a+.5-fx)*cw,Y=(b+.5-fy)*ch,s=1;if(kr>.01){const dx=X-mx,dy=Y-my,d=dx*dx+dy*dy;if(d<rr*rr){const q=1-Math.sqrt(d)/rr,e=q*q*kr;X+=dx*e*.5;Y+=dy*e*.5;s=1+e*.5}}const wa=mod(X0+a,TW),o=sp[g[rij+wa]][(wa*7+(Y0+b)*13+(wa*wa>>3))%3+0]||sp[g[rij+wa]][0],w=o.width*s,h=o.height*s;x.drawImage(o,X*D-w/2,Y*D-h/2,w,h)}}
 }
+// stoffen naamplaatje op elke lap met een link
+let plaatjes=[];
+function namen(){const n=$('#namen');n.textContent='';plaatjes=LAPPEN.filter(l=>lapLink(l)).map(l=>{const e=document.createElement('a');e.href=lapLink(l);e.textContent=vertaal(l.naam,taal)||l.project||l.link;e.draggable=false;n.append(e);return{e,x:l.plek[0]*28+14.5,y:l.plek[1]*34+30.5}})}
+function schikNamen(){const bx=W/cw,by=H/ch;for(const p of plaatjes){const X=(mod(p.x-camx-bx/2+TW/2,TW)-TW/2+bx/2)*cw,Y=(mod(p.y-camy-by/2+TH/2,TH)-TH/2+by/2)*ch;p.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-50%)`;p.e.style.visibility=u>0?'hidden':'visible'}}
 function lus(t){const d=Math.min(1200,t0?t-t0:16);t0=t;let door=0;
 if(u>0){u=Math.max(0,u-d/1500*C*R);door=1}
 if(!sleep&&Math.hypot(vx,vy)>.02){const f=Math.min(d,40)/16;camx+=vx*f;camy+=vy*f;vx*=.94**f;vy*=.94**f;door=1}
 if(Math.abs(doel-kr)>.01){kr+=(doel-kr)*Math.min(1,d/95);door=1}
-teken();if(door)requestAnimationFrame(lus);else{bezig=0;t0=0}}
+teken();schikNamen();if(door)requestAnimationFrame(lus);else{bezig=0;t0=0}}
 const wek=()=>{if(!bezig){bezig=1;t0=0;requestAnimationFrame(lus)}};
 const cel=e=>[Math.floor(e.clientX/cw+camx),Math.floor(e.clientY/ch+camy)];
 function brei(e){const[a,b]=cel(e),v=vorig||[a,b],n=Math.max(Math.abs(a-v[0]),Math.abs(b-v[1]),1);for(let i=0;i<=n;i++)for(const[p,q]of[[0,0],[1,0],[0,1],[1,1]]){const s=mod(Math.round(v[1]+(b-v[1])*i/n)+q,TH)*TW+mod(Math.round(v[0]+(a-v[0])*i/n)+p,TW);streek.push(s,g[s],eigen[s]);g[s]=eigen[s]=tool};vorig=[a,b]}
@@ -27,13 +31,14 @@ const lapOp=e=>{const[a,b]=cel(e),i=Math.floor(mod(a,TW)/28),j=Math.floor(mod(b,
 const midden=()=>{let a=0,b=0;for(const v of vingers.values()){a+=v[0];b+=v[1]}return[a/vingers.size,b/vingers.size]};
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);vingers.set(e.pointerId,[e.clientX,e.clientY]);if(vingers.size>1){if(tool>=0)while(streek.length){const o=streek.pop(),k=streek.pop(),s=streek.pop();g[s]=k;o===undefined?delete eigen[s]:eigen[s]=o}const[a,b]=midden();tik=null;sleep={x:a,y:b,t:performance.now(),twee:1};doel=0;wek();return}streek=[];mx=e.clientX;my=e.clientY;vx=vy=0;sleep={x:mx,y:my,t:performance.now()};tik=[mx,my];if(tool>=0){vorig=null;brei(e);doel=stil?0:1}else{doel=0;c.classList.add('sleept')}wek()};
 c.onpointermove=e=>{if(vingers.has(e.pointerId))vingers.set(e.pointerId,[e.clientX,e.clientY]);if(sleep&&sleep.twee){if(vingers.size>1){const[a,b]=midden();camx+=(sleep.x-a)/cw;camy+=(sleep.y-b)/ch;sleep.x=a;sleep.y=b;wek()}return}if(sleep&&tool>=0)brei(e);else if(sleep){const dx=(sleep.x-e.clientX)/cw,dy=(sleep.y-e.clientY)/ch;camx+=dx;camy+=dy;vx=vx*.5+dx*.5;vy=vy*.5+dy*.5;sleep={x:e.clientX,y:e.clientY,t:performance.now()}}mx=e.clientX;my=e.clientY;doel=stil||(sleep&&tool<0)?0:1;wek()};
-c.onpointerup=c.onpointercancel=e=>{vingers.delete(e.pointerId);if(vingers.size)return;if(tool>=0)bewaar();else if(tik&&e.type==='pointerup'&&Math.hypot(e.clientX-tik[0],e.clientY-tik[1])<7){const l=lapOp(e);if(l&&/^(https?:\/\/|\/(?!\/))/.test(l.link||''))location.href=l.link}if(sleep&&(stil||performance.now()-sleep.t>80))vx=vy=0;sleep=null;c.classList.remove('sleept');wek()};c.onpointerleave=()=>{doel=0;wek()};
+c.onpointerup=c.onpointercancel=e=>{vingers.delete(e.pointerId);if(vingers.size)return;if(tool>=0)bewaar();else if(tik&&e.type==='pointerup'&&Math.hypot(e.clientX-tik[0],e.clientY-tik[1])<7){const l=lapOp(e),h=l&&lapLink(l);if(h)location.href=h}if(sleep&&(stil||performance.now()-sleep.t>80))vx=vy=0;sleep=null;c.classList.remove('sleept');wek()};c.onpointerleave=()=>{doel=0;wek()};
 c.onwheel=e=>{e.preventDefault();camx+=e.deltaX/cw;camy+=e.deltaY/ch;wek()};
 c.onkeydown=e=>{const q={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(q){e.preventDefault();camx+=q[0];camy+=q[1];wek()}};
 const wol=[2,1,5,3,7],naam={2:'Rood',1:'Ecru',5:'Geel',3:'Roze',7:'Groen'},w=$('.wol');
 w.innerHTML=`<button data-k="-1" aria-pressed="true"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="#fffaf0" stroke="#2b1410" stroke-width="2.5"/><path d="M30 13v34M13 30h34M25 18l5-5 5 5M25 42l5 5 5-5M18 25l-5 5 5 5M42 25l5 5-5 5" fill="none" stroke="#2b1410" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`+wol.map(k=>`<button data-k="${k}" aria-label="${naam[k]}" aria-pressed="false"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="${K[k]}" stroke="#2b1410" stroke-width="2.5"/><g fill="none" stroke="#2b141066" stroke-width="2.5"><path d="M9 23q20-18 42 1M7 32q22-20 46-1M12 42q18-18 38 0M22 7q-10 24 4 47M33 5q-10 24 4 49"/></g></svg></button>`).join('')+`<button id="weg"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="#fffaf0" stroke="#2b1410" stroke-width="2.5"/><path d="M43 24a14 14 0 1 0 1 10M44 15v10H34" fill="none" stroke="#2b1410" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 w.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='weg'){eigen={};bewaar();maat(true);return}tool=+b.dataset.k;c.classList.toggle('breit',tool>=0);w.querySelectorAll('[data-k]').forEach(q=>q.setAttribute('aria-pressed',q===b))};
 function tekst(){document.documentElement.lang=taal;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));for(const[s,k]of[['[data-k="-1"]','slepen'],['#weg','opnieuw']]){w.querySelector(s).title=T(k);w.querySelector(s).setAttribute('aria-label',T(k))}}
-$('#taal').onclick=()=>{taal=taal==='nl'?'en':'nl';tekst();if(TEKSTEN.gebreid.nl!==TEKSTEN.gebreid.en){patroon();wek()}};
-addEventListener('resize',maat);tekst();maat(true);
+$('#taal').onclick=()=>{taal=kiesTaal(taal==='nl'?'en':'nl');tekst();namen();wek();if(TEKSTEN.gebreid.nl!==TEKSTEN.gebreid.en){patroon();wek()}};
+const begin=()=>{tekst();namen()};
+laadSite(()=>{begin();patroon();wek()}).then(()=>{begin();addEventListener('resize',maat);maat(true)});
 }

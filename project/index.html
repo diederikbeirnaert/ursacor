@@ -1,0 +1,14 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover"><title>Ursacor</title><link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fbeedd;color:#2b1410;font:500 18px/1.55 "Familjen Grotesk",sans-serif}
+a:focus-visible,button:focus-visible{outline:3px solid #d12a35;outline-offset:3px}
+header{background:var(--grond,#125240);color:var(--inkt,#fbeedd)}.balk{display:flex;justify-content:space-between;gap:16px;padding:10px max(5vw,16px);font-weight:700}.balk a,.balk button{color:inherit;font:inherit;background:none;border:0;padding:0;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.kop{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,300px);gap:clamp(20px,5vw,70px);align-items:center;max-width:1100px;margin:auto;padding:clamp(12px,3vw,36px) max(5vw,16px) clamp(28px,5vw,60px)}
+h1{font-size:clamp(38px,6.5vw,76px);line-height:1.02;margin:0;overflow-wrap:break-word}canvas{display:block;width:100%;box-shadow:5px 7px 0 #0005;transform:rotate(1.5deg)}
+main{max-width:720px;margin:auto;padding:clamp(28px,5vw,56px) 18px 90px}main p{margin:0 0 20px;white-space:pre-line;overflow-wrap:break-word}h2{font-size:30px;line-height:1.1;margin:38px 0 12px}
+figure{margin:32px 0}img{display:block;max-width:100%;height:auto;border:solid #fffaf0;border-width:10px;box-shadow:4px 6px 0 #2b141055}figcaption{font-size:16px;margin-top:10px}
+.knop{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;background:#d12a35;color:#fff;font-weight:700;text-decoration:none;box-shadow:3px 4px 0 #2b1410;margin:6px 0 24px}.knop:hover{background:#2b1410}
+@media(max-width:640px){.kop{grid-template-columns:1fr}.kop canvas{max-width:200px}}
+</style></head><body><header><div class="balk"><a href="../" data-t="terug"></a><button id="taal" data-t="taalknop"></button></div><div class="kop"><h1></h1><canvas hidden aria-hidden="true"></canvas></div></header><main></main>
+<script src="../firebase-config.js"></script><script src="../teksten.js"></script><script src="../lappen.js"></script><script src="../brei.js"></script><script src="../bron.js"></script><script src="project.js"></script></body></html>

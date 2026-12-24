@@ -1,10 +1,12 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover"><title>Ursacor</title>
-<meta name="description" content="Diederik zijn speeltuin voor projectjes en testjes">
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover"><title>Ursacor | De speeltuin van Diederik</title>
+<meta name="description" content="Diederik zijn speeltuin voor projectjes en testjes, gebreid als een lappendeken. Sleep de trui rond, brei mee of speel Snake in de wol.">
 <meta name="author" content="Diederik">
-<meta property="og:title" content="Ursacor"><meta property="og:description" content="Diederik zijn speeltuin voor projectjes en testjes"><meta property="og:url" content="https://ursacor.be/"><meta property="og:type" content="website"><meta property="og:locale" content="nl_BE">
+<link rel="canonical" href="https://ursacor.be/">
+<meta property="og:title" content="Ursacor"><meta property="og:description" content="Diederik zijn speeltuin voor projectjes en testjes"><meta property="og:url" content="https://ursacor.be/"><meta property="og:type" content="website"><meta property="og:site_name" content="Ursacor"><meta property="og:locale" content="nl_BE">
+<meta property="og:image" content="https://ursacor.be/deel.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Een gele beer op een gebreide lappendeken, met het woord Ursacor erboven"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#125240"><link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="spel.css?v=202612241650">
+<link rel="stylesheet" href="spel.css?v=202612241703">
 <style>
 *{box-sizing:border-box}html{overflow:hidden}html,body{height:100%;margin:0}body{overflow:hidden;position:fixed;inset:0;background:#07281f;color:#2b1410;font:500 16px/1.35 "Familjen Grotesk",sans-serif;user-select:none;-webkit-user-select:none}
 canvas{position:absolute;inset:0;width:100%;height:100%}#brei{will-change:transform;touch-action:none;cursor:grab;outline-offset:-4px}#brei.sleept{cursor:grabbing}#brei.breit{cursor:crosshair}
@@ -22,11 +24,11 @@ button{font:700 16px "Familjen Grotesk",sans-serif;color:inherit;border:0;backgr
 @media(max-height:500px){.label{width:216px;font-size:13px;padding:20px 12px 0;bottom:12px}.label h1{font-size:19px;margin-bottom:3px}.label p{margin-bottom:3px}.was{margin-top:3px;padding-top:0}.wol{flex-wrap:wrap;width:150px}.wol button{width:46px;height:46px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<canvas id="brei" tabindex="0" aria-label="Gebreide kersttrui met een zittende gele beer. Beweeg met de pijltjestoetsen."></canvas>
-<noscript><p style="position:relative;margin:40px;color:#fbeedd;font-size:22px">Ursacor is de speeltuin van Diederik, voor projectjes en testjes. De site is een gebreide lappendeken die je kan rondslepen en waar je zelf aan kan meebreien. Zet JavaScript aan om de trui te zien.</p></noscript>
+<canvas id="brei" tabindex="0" aria-label="Gebreide trui met een zittende gele beer. Beweeg met de pijltjestoetsen."></canvas>
+<noscript><p style="position:relative;margin:40px;color:#fbeedd;font-size:22px">Ursacor is de speeltuin van Diederik, voor projectjes en testjes. De site is een gebreide lappendeken die je kan rondslepen en waar je zelf aan kan meebreien. Zet JavaScript aan om de trui te zien. Er is ook <a href="snake/" style="color:inherit">Snake, gebreid in wol</a>.</p></noscript>
 <nav id="namen" aria-label="Projecten"></nav>
 <div id="groot" aria-hidden="true"><span></span></div><div id="spel" hidden></div>
 <div class="af" hidden></div>
-<section class="label"><h1 data-t="titel"></h1><p data-t="intro"></p><p data-t="uitleg"></p><div class="was"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8l3 15h18l3-15M2 9q4 4 8 0t8 0 8 0"/></svg><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 4h20v20H4zM4 4l20 20M24 4L4 24"/></svg><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24C3 16 3 6 9 6c3 0 5 3 5 4 0-1 2-4 5-4 6 0 6 10-5 18z"/></svg><button id="taal" data-t="taalknop"></button></div></section>
+<section class="label"><h1 data-t="titel">Ursacor</h1><p data-t="intro">Diederik zijn speeltuin voor projectjes en testjes</p><p data-t="uitleg">Sleep de trui rond, of kies een bol wol en brei mee.</p><div class="was"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 8l3 15h18l3-15M2 9q4 4 8 0t8 0 8 0"/></svg><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 4h20v20H4zM4 4l20 20M24 4L4 24"/></svg><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24C3 16 3 6 9 6c3 0 5 3 5 4 0-1 2-4 5-4 6 0 6 10-5 18z"/></svg><button id="taal" data-t="taalknop">English</button></div></section>
 <div class="wol" role="group" aria-label="Gereedschap"></div>
-<script src="firebase-config.js?v=202612241650"></script><script src="teksten.js?v=202612241650"></script><script src="lappen.js?v=202612241650"></script><script src="spel.js?v=202612241650"></script><script src="brei.js?v=202612241650"></script><script src="bron.js?v=202612241650"></script><script src="beheer.js?v=202612241650"></script><script src="trui.js?v=202612241650"></script></body></html>
+<script src="firebase-config.js?v=202612241703"></script><script src="teksten.js?v=202612241703"></script><script src="lappen.js?v=202612241703"></script><script src="spel.js?v=202612241703"></script><script src="brei.js?v=202612241703"></script><script src="bron.js?v=202612241703"></script><script src="beheer.js?v=202612241703"></script><script src="trui.js?v=202612241703"></script></body></html>

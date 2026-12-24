@@ -9,6 +9,7 @@ Diederik zijn speeltuin voor projectjes en testjes. Een gebreide lappendeken met
 - `project/`: de pagina van een project
 - `spel.js` en `spel.css`: spelletjes in een lap (Snake) met puntentelling
 - `snake/`: Snake op een eigen pagina, met de scorelijst
+- `deel.jpg`, `sitemap.xml` en `robots.txt`: voor zoekmachines en gedeelde links; nieuwe vaste pagina's horen ook in de sitemap
 - `firestore.rules`: wie wat mag lezen en schrijven (plakken in de Firebase-console na een wijziging)
 - `brei.js`: kleuren, letters, beer en patronen
 - `trui.js`: slepen, breien en tekenen op het scherm
